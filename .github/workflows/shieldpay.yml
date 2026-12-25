@@ -37,6 +37,11 @@ jobs:
           npm run test:security | tee reports/security-tests.txt
       - name: Build frontend
         run: npm run build
+      - name: Dependency advisory gate
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          npm audit --audit-level=high | tee reports/dependency-audit.txt
       - name: Upload verification evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

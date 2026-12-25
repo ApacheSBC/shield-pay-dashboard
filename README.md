@@ -50,9 +50,10 @@ flowchart LR
 npm run security:check-safe-errors
 npm run test:security
 npm run build
+npm audit --audit-level=high
 ```
 
-Run these commands from `shieldpay/`. The suite includes source-level checks, helper tests and local HTTP integration tests with an isolated temporary database and randomly generated session/signing keys. The workflow runs on pull requests and main, and publishes test logs as short-lived artifacts. See [Actions](https://github.com/ApacheSBC/shield-pay-dashboard/actions) for actual results; a passing test is evidence for its tested behaviour, not a penetration test or certification.
+Run these commands from `shieldpay/`. The suite includes source-level checks, helper tests and local HTTP integration tests with an isolated temporary database and randomly generated session/signing keys. The workflow runs on pull requests and main, and blocks high and critical dependency advisories and publishes verification logs as short-lived artifacts. See [Actions](https://github.com/ApacheSBC/shield-pay-dashboard/actions) for actual results; a passing test is evidence for its tested behaviour, not a penetration test or certification.
 
 ## Security scope and limitations
 

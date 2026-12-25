@@ -11,6 +11,7 @@ ShieldPay is a loopback-only simulation using seeded fictional records. The brow
 | Invalid input | Zod and expiry validation, safe integer payment amount and card/customer match | HTTP invalid expiry test; not exhaustive |
 | Server-side request forgery | Destination filtering, optional allowlist, outbound disabled by default, redirects rejected | Helper tests; DNS rebinding is not fully mitigated when delivery enabled |
 | Forged inbound event | Shared token, HMAC and timestamp window | HTTP missing token, modified body and valid synthetic event tests; no replay cache |
+| Vulnerable dependencies | Locked dependency updates and high/critical advisory gate | npm audit report is point-in-time; not a full supply-chain assessment |
 | Secret leakage | Ignored local configuration and database files, masked response fields, sanitized errors/logs | Source checks and tracked-database gate; historical blobs not erased |
 
 ## Explicit residual risks
