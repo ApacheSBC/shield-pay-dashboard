@@ -20,6 +20,8 @@ const paymentProcessBodySchema = z.object({
 const webhookAllowedHosts = parseWebhookAllowedHosts()
 
 async function dispatchMerchantWebhooks(merchantId, eventPayload) {
+  // Local portfolio lab: outbound delivery is disabled unless explicitly enabled.
+  if (process.env.ENABLE_OUTBOUND_WEBHOOKS !== 'true' || webhookAllowedHosts.size === 0) return
   const hooks = getDb().prepare('SELECT url, secret FROM webhooks WHERE merchant_id = ? AND active = 1').all(merchantId)
   if (!hooks.length) return
   const body = JSON.stringify(eventPayload)
@@ -47,6 +49,7 @@ async function dispatchMerchantWebhooks(merchantId, eventPayload) {
           headers,
           body,
           signal: controller.signal,
+          redirect: 'error',
         })
       } catch (err) {
         logWarn('[ShieldPay webhook delivery failed', err)
@@ -72,7 +75,7 @@ paymentsRouter.post('/process', validateRequest({ body: paymentProcessBodySchema
     if (!cardRow) return res.status(400).json({ error: 'Invalid card' })
     const card = cardRowToApi(cardRow)
     const amount_cents = Math.round(Number(amountDollars) * 100)
-    if (!Number.isFinite(amount_cents) || amount_cents <= 0) {
+    if (!Number.isSafeInteger(amount_cents) || amount_cents <= 0) {
       return res.status(400).json({ error: 'Invalid amount' })
     }
     let custId = card.customer_id
@@ -83,6 +86,7 @@ paymentsRouter.post('/process', validateRequest({ body: paymentProcessBodySchema
       if (!customerRow) {
         return res.status(400).json({ error: 'Invalid customer' })
       }
+      if (customerRow.id !== card.customer_id) return res.status(400).json({ error: 'Invalid customer' })
       custId = customerRow.id
     }
     const panSnap = encryptField(card.pan_plain)
@@ -99,7 +103,7 @@ paymentsRouter.post('/process', validateRequest({ body: paymentProcessBodySchema
       merchantId: req.user.id,
       transaction: tx,
     }
-    void dispatchMerchantWebhooks(req.user.id, webhookEvent)
+    void dispatchMerchantWebhooks(req.user.id, webhookEvent).catch((err) => logWarn('[ShieldPay webhook dispatch failed]', err))
     res.status(201).json({
       transaction: tx,
     })

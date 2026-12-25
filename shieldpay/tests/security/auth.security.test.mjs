@@ -159,7 +159,7 @@ test('webhook registration validates URLs to mitigate SSRF', () => {
 
   // Endpoint must validate incoming URL and reject unsafe targets.
   assert.match(settingsFile, /settingsRouter\.post\('\/webhooks'/)
-  assert.match(settingsFile, /const safeUrl = validateWebhookUrl\(url\)/)
+  assert.match(settingsFile, /const safeUrl = await normalizeAndValidateWebhookUrl\(url, webhookAllowedHosts\)/)
   assert.match(settingsFile, /Invalid webhook URL\. Use public http\(s\) endpoint only\./)
 
   // Validation must block local/private targets across hostnames, IPv4, IPv6, and exotic IPv4 notation.

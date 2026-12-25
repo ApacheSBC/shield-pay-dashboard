@@ -120,7 +120,7 @@ settingsRouter.post('/api-keys', validateRequest({ body: apiKeysCreateBodySchema
   }
 })
 
-// Export decrypts card fields for merchant backup; at-rest data remains ciphertext in DB.
+// Export returns masked card data only; at-rest data remains ciphertext in DB.
 settingsRouter.get('/export', (req, res, next) => {
   try {
     if (req.user.role !== 'merchant') {
@@ -151,7 +151,7 @@ settingsRouter.get('/webhooks', (req, res, next) => {
     if (req.user.role !== 'merchant') {
       return res.status(403).json({ error: 'Merchants only' })
     }
-    const rows = getDb().prepare('SELECT * FROM webhooks WHERE merchant_id = ?').all(req.user.id)
+    const rows = getDb().prepare('SELECT id, merchant_id, url, active, created_at FROM webhooks WHERE merchant_id = ?').all(req.user.id)
     res.json({ webhooks: rows })
   } catch (e) {
     next(e)
@@ -172,7 +172,7 @@ settingsRouter.post('/webhooks', validateRequest({ body: webhookCreateBodySchema
     const r = getDb()
       .prepare(`INSERT INTO webhooks (merchant_id, url, secret, active) VALUES (?, ?, ?, 1)`)
       .run(req.user.id, safeUrl, secret || '')
-    const row = getDb().prepare('SELECT * FROM webhooks WHERE id = ?').get(r.lastInsertRowid)
+    const row = getDb().prepare('SELECT id, merchant_id, url, active, created_at FROM webhooks WHERE id = ?').get(r.lastInsertRowid)
     res.status(201).json({ webhook: row })
   } catch (e) {
     next(e)

@@ -133,13 +133,21 @@ cardsRouter.put('/:id', validateRequest({ params: zIdParam, body: cardUpdateBody
       .prepare('SELECT * FROM cards WHERE id = ? AND merchant_id = ?')
       .get(req.params.id, req.user.id)
     if (!existing) return res.status(404).json({ error: 'Not found' })
+    let expM
+    let expY
+    try {
+      expM = expMonth === undefined ? existing.exp_month : validateExpMonth(expMonth)
+      expY = expYear === undefined ? existing.exp_year : validateExpYear(expYear)
+    } catch {
+      return res.status(400).json({ error: 'Invalid card input' })
+    }
     getDb()
       .prepare(
         `UPDATE cards
          SET label = COALESCE(?, label), exp_month = COALESCE(?, exp_month), exp_year = COALESCE(?, exp_year)
          WHERE id = ? AND merchant_id = ?`,
       )
-      .run(label ?? existing.label, expMonth ?? existing.exp_month, expYear ?? existing.exp_year, req.params.id, req.user.id)
+      .run(label ?? existing.label, expM, expY, req.params.id, req.user.id)
     const row = getDb()
       .prepare('SELECT * FROM cards WHERE id = ? AND merchant_id = ?')
       .get(req.params.id, req.user.id)
